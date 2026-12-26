@@ -1,61 +1,188 @@
-<!DOCTYPE html>
-<html>
-	<head>
-		<title>Biker Lane</title>
-		<link rel="icon" type="image/x-icon" href="favicon.ico" />
-		<meta http-equiv="Content-type" content="text/html; charset=utf-8" />
-		<!-- Use this metatag when Apple fixes their IOS 9
-    <meta name="viewport" content="width=device-width,height=device-height, initial-scale=1, maximum-scale=1, user-scalable=0, minimal-ui"/>
-    -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="Biker Lane — an original, fast and polished lane-riding web game.">
+  <title>Biker Lane</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1020'/%3E%3Cpath d='M14 44c8-18 18-27 36-30-4 17-14 28-31 34l-5-4Z' fill='%23ff7a18'/%3E%3Ccircle cx='19' cy='47' r='7' fill='none' stroke='white' stroke-width='5'/%3E%3Ccircle cx='47' cy='47' r='7' fill='none' stroke='%2322d3ee' stroke-width='5'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="game.css">
+</head>
+<body>
+  <div id="app" class="app">
+    <canvas id="gameCanvas" aria-label="Biker Lane game canvas"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
 
-		<!--Temporary fix for IOS 9-->
-		<meta
-			name="viewport"
-			content="initial-scale=1.0001, minimum-scale=1.0001, maximum-scale=1.0001, user-scalable=no, minimal-ui"
-		/>
+    <header class="topbar">
+      <div class="brand" aria-label="Biker Lane">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" role="img"><path d="M10 43c9-19 21-29 42-33-4 19-16 31-36 38l-6-5Z" fill="currentColor"/><circle cx="17" cy="48" r="8" fill="none" stroke="#fff" stroke-width="5"/><circle cx="48" cy="48" r="8" fill="none" stroke="#22d3ee" stroke-width="5"/><path d="M25 43h13l7-15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="brand-copy"><strong>BIKER</strong><em>LANE</em></span>
+      </div>
+      <div class="top-actions">
+        <div class="wallet" title="Coins">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 6v12M15.5 8.5c-.7-1-2-1.4-3.5-1.4-2 0-3.4 1-3.4 2.4 0 3.4 7.2 1.8 7.2 4.8 0 1.5-1.6 2.6-3.8 2.6-1.6 0-3-.6-3.8-1.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span id="walletCoins">0</span>
+        </div>
+        <button id="langBtn" class="icon-btn wide" type="button" aria-label="Language">EN</button>
+        <button id="soundBtn" class="icon-btn" type="button" aria-label="Sound">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor"/><path class="sound-waves" d="M16 9c1.2 1.7 1.2 4.3 0 6M18.5 6.5c2.4 3.2 2.4 7.8 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </header>
 
-		<meta name="apple-mobile-web-app-capable" content="yes" />
+    <section id="hud" class="hud hidden" aria-live="polite">
+      <div class="hud-left">
+        <div class="hud-chip"><span data-i18n="score">النقاط</span><strong id="hudScore">0</strong></div>
+        <div class="hud-chip"><span data-i18n="distance">المسافة</span><strong><b id="hudDistance">0</b><small>m</small></strong></div>
+        <div class="hud-chip coin-chip"><span data-i18n="coins">العملات</span><strong id="hudCoins">0</strong></div>
+      </div>
+      <div class="hud-center">
+        <div class="level-progress"><span id="progressFill"></span></div>
+        <div class="progress-label"><span id="hudLevel">المرحلة 1</span><span id="hudTarget">0 / 1200m</span></div>
+      </div>
+      <div class="hud-right">
+        <div class="hearts" id="hearts" aria-label="Durability"></div>
+        <div class="speedometer"><strong id="hudSpeed">0</strong><span>km/h</span></div>
+        <button id="pauseBtn" class="icon-btn glass" type="button" aria-label="Pause">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>
+        </button>
+      </div>
+      <div class="nitro-wrap" aria-hidden="true"><span data-i18n="nitro">نيترو</span><div class="nitro-bar"><i id="nitroFill"></i></div></div>
+      <div id="combo" class="combo hidden"></div>
+    </section>
 
-		<link rel="stylesheet" type="text/css" href="game.css" />
-		<script type="text/javascript" src="game.js"></script>
-		<script type="text/javascript" src="enhance.js" defer></script>
+    <main id="overlay" class="overlay">
+      <section id="menuPanel" class="panel hero-panel">
+        <div class="eyebrow"><span></span><b data-i18n="originalGame">لعبة أصلية بالكامل</b><span></span></div>
+        <h1><span>BIKER</span><strong>LANE</strong></h1>
+        <p class="hero-copy" data-i18n="heroCopy">انطلق بين الحارات، تجاوز الزحام، اجمع النجوم وافتح مراحل وموتوسيكلات جديدة.</p>
+        <div class="hero-stats">
+          <div><strong id="statStars">0</strong><span data-i18n="stars">نجوم</span></div>
+          <div><strong id="statLevels">1/6</strong><span data-i18n="levelsOpen">مراحل مفتوحة</span></div>
+          <div><strong id="statBest">0</strong><span data-i18n="bestScore">أفضل نقاط</span></div>
+        </div>
+        <button id="playBtn" class="primary-btn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+          <span data-i18n="play">العب الآن</span>
+        </button>
+        <nav class="menu-grid" aria-label="Main menu">
+          <button id="levelsBtn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V5m0 1h11l-2.5 3.5L16 13H5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span data-i18n="levels">المراحل</span>
+          </button>
+          <button id="garageBtn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M6 20v-7l6-5 6 5v7M9 20v-5h6v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span data-i18n="garage">الجراج</span>
+          </button>
+          <button id="settingsBtn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm7 4a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 0 0 5.4 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+            <span data-i18n="settings">الإعدادات</span>
+          </button>
+        </nav>
+        <div class="controls-hint">
+          <span><kbd>←</kbd><kbd>→</kbd> <b data-i18n="steer">التوجيه</b></span>
+          <span><kbd>↑</kbd> <b data-i18n="accelerate">تسارع</b></span>
+          <span><kbd>Space</kbd> <b data-i18n="nitro">نيترو</b></span>
+          <span class="touch-hint" data-i18n="touchHint">أو اسحب على الشاشة</span>
+        </div>
+      </section>
 
-		<!-- AnalyticsCode -->
-		<script type="text/javascript">
-			if ('serviceWorker' in navigator) {
-			  window.addEventListener('load', function() {
-				navigator.serviceWorker.register('sw.js').then(function(registration) {
-				  // Registration was successful
-				  console.log('ServiceWorker registration successful with scope: ', registration.scope);
-				}, function(err) {
-				  // registration failed :(
-				  console.log('ServiceWorker registration failed: ', err);
-				});
-			  });
-			}
-			</script>			
+      <section id="levelsPanel" class="panel sheet hidden">
+        <div class="sheet-head">
+          <div><span class="kicker" data-i18n="chooseRoute">اختر الطريق</span><h2 data-i18n="levels">المراحل</h2></div>
+          <button class="close-btn" data-close type="button" aria-label="Close">×</button>
+        </div>
+        <div id="levelGrid" class="level-grid"></div>
+      </section>
 
-		<!-- APICode -->
-	</head>
+      <section id="garagePanel" class="panel sheet garage-sheet hidden">
+        <div class="sheet-head">
+          <div><span class="kicker" data-i18n="yourRide">موتوسيكلك</span><h2 data-i18n="garage">الجراج</h2></div>
+          <button class="close-btn" data-close type="button" aria-label="Close">×</button>
+        </div>
+        <div class="garage-layout">
+          <div class="bike-preview-wrap">
+            <canvas id="garageCanvas" width="520" height="340" aria-label="Motorcycle preview"></canvas>
+            <div class="preview-glow"></div>
+            <strong id="bikeName">Falcon</strong>
+            <span id="bikeDesc"></span>
+          </div>
+          <div class="garage-controls">
+            <div id="bikeList" class="bike-list"></div>
+            <h3 data-i18n="paint">لون الطلاء</h3>
+            <div id="colorList" class="color-list"></div>
+            <div class="bike-stats">
+              <label><span data-i18n="speedStat">السرعة</span><i><b id="statSpeed"></b></i></label>
+              <label><span data-i18n="handlingStat">التحكم</span><i><b id="statHandling"></b></i></label>
+              <label><span data-i18n="armorStat">التحمل</span><i><b id="statArmor"></b></i></label>
+            </div>
+          </div>
+        </div>
+      </section>
 
-	<div class="gamecenter-activator"></div>
+      <section id="settingsPanel" class="panel sheet compact hidden">
+        <div class="sheet-head">
+          <div><span class="kicker" data-i18n="preferences">تفضيلاتك</span><h2 data-i18n="settings">الإعدادات</h2></div>
+          <button class="close-btn" data-close type="button" aria-label="Close">×</button>
+        </div>
+        <div class="setting-row">
+          <div><strong data-i18n="sound">الصوت</strong><span data-i18n="soundDesc">محرك ومؤثرات أصلية</span></div>
+          <button id="soundToggle" class="toggle" type="button" role="switch" aria-checked="true"><i></i></button>
+        </div>
+        <div class="setting-row">
+          <div><strong data-i18n="vibration">الاهتزاز</strong><span data-i18n="vibrationDesc">عند الاصطدام والتجاوز القريب</span></div>
+          <button id="vibrationToggle" class="toggle" type="button" role="switch" aria-checked="true"><i></i></button>
+        </div>
+        <div class="setting-row">
+          <div><strong data-i18n="language">اللغة</strong><span data-i18n="languageDesc">العربية / English</span></div>
+          <button id="settingsLangBtn" class="small-btn" type="button">English</button>
+        </div>
+        <button id="resetBtn" class="danger-btn" type="button" data-i18n="resetProgress">تصفير التقدم</button>
+      </section>
 
-	<body onload="setTimeout(function(){window.scrollTo(0,1)},1);">
-		<div id="preloadText" style="font-family: akrobat">.</div>
-		<!--body-->
-		<div id="ajaxbar">
-			<div id="game"><canvas id="canvas"></canvas></div>
+      <section id="pausePanel" class="panel sheet compact center hidden">
+        <span class="kicker" data-i18n="paused">إيقاف مؤقت</span>
+        <h2 data-i18n="takeBreath">خد نفسك</h2>
+        <button id="resumeBtn" class="primary-btn" type="button"><span data-i18n="resume">استكمال</span></button>
+        <button id="restartBtn" class="secondary-btn" type="button"><span data-i18n="restart">إعادة المرحلة</span></button>
+        <button id="quitBtn" class="secondary-btn" type="button"><span data-i18n="mainMenu">القائمة الرئيسية</span></button>
+      </section>
 
-			<div id="orientate">
-				<img src="media/audio/media/graphics/orientate/landscape.jpg" />
-			</div>
-			<div id="play" class="play" onclick=""></div>
-			<!--<img id="scrollDown" width="220" height="277"></img>-->
+      <section id="endPanel" class="panel sheet compact center hidden">
+        <div id="endBadge" class="end-badge"></div>
+        <span id="endKicker" class="kicker"></span>
+        <h2 id="endTitle"></h2>
+        <div id="endStars" class="end-stars"></div>
+        <div class="end-stats">
+          <div><span data-i18n="score">النقاط</span><strong id="endScore">0</strong></div>
+          <div><span data-i18n="distance">المسافة</span><strong id="endDistance">0m</strong></div>
+          <div><span data-i18n="coins">العملات</span><strong id="endCoins">0</strong></div>
+          <div><span data-i18n="nearMiss">تجاوز قريب</span><strong id="endNear">0</strong></div>
+        </div>
+        <button id="nextBtn" class="primary-btn" type="button"><span data-i18n="nextLevel">المرحلة التالية</span></button>
+        <button id="retryBtn" class="secondary-btn" type="button"><span data-i18n="retry">العب تاني</span></button>
+        <button id="endMenuBtn" class="secondary-btn" type="button"><span data-i18n="mainMenu">القائمة الرئيسية</span></button>
+      </section>
+    </main>
 
-		</div>
-		<!-- <div id="tempdiv"><br><br><br></div> -->
-		<!-- APICode2 -->
+    <div id="touchControls" class="touch-controls hidden" aria-label="Touch controls">
+      <div class="touch-cluster">
+        <button data-control="left" type="button" aria-label="Left"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button data-control="right" type="button" aria-label="Right"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <div class="touch-cluster pedals">
+        <button data-control="brake" class="brake" type="button" aria-label="Brake"><svg viewBox="0 0 24 24"><path d="M7 5v14M17 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+        <button data-control="nitro" class="nitro-btn" type="button" aria-label="Nitro"><svg viewBox="0 0 24 24"><path d="M13 2 5 13h6l-1 9 9-12h-6l0-8Z" fill="currentColor"/></svg></button>
+        <button data-control="gas" class="gas" type="button" aria-label="Accelerate"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+    </div>
 
-		<!-- END OF TEST -->
-	</body>
+    <div id="toast" class="toast hidden" role="status"></div>
+    <div id="countdown" class="countdown hidden">3</div>
+  </div>
+  <script src="game.js" defer></script>
+</body>
 </html>
