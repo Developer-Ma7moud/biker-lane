@@ -913,7 +913,7 @@ $('#resetBtn').addEventListener('click', event => {
 });
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=20261226-2').catch(() => {}));
 }
 
 /* Small test hook used by automated smoke tests; harmless in production. */

@@ -1,7 +1,7 @@
 'use strict';
 
-const CACHE = 'biker-lane-original-v1';
-const ASSETS = ['./', './index.html', './game.css', './game.js'];
+const CACHE = 'biker-lane-original-v2';
+const ASSETS = ['./', './index.html', './game.css?v=20261226-2', './game.js?v=20261226-2'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
